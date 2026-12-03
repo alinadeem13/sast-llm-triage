@@ -2,3 +2,4 @@
 out/
 BenchmarkJava/
 __pycache__/
+.env

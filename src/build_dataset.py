@@ -25,7 +25,17 @@ CWE_EQUIV = {
     22:  {22, 23, 36},    # path traversal
 }
 
-def equiv(expected: int) -> set:
+def equiv(expected: int, mapping: str = "lenient") -> set:
+    """Which reported CWEs count as a hit for the expected one.
+
+    strict  : only the exact CWE.
+    lenient : the exact CWE plus closely related classes (CWE_EQUIV).
+
+    The choice shifts every label in the dataset, so results are reported
+    under both to show how much rests on it.
+    """
+    if mapping == "strict":
+        return {expected}
     return CWE_EQUIV.get(expected, {expected})
 
 def load_truth(path):
@@ -56,6 +66,9 @@ def main():
     ap.add_argument("--semgrep", required=True)
     ap.add_argument("--truth", required=True)
     ap.add_argument("--outdir", default="out")
+    ap.add_argument("--mapping", choices=["lenient", "strict"], default="lenient",
+                    help="how a reported CWE is matched to the expected one; "
+                         "run both and report the difference")
     a = ap.parse_args()
 
     truth = load_truth(a.truth)
@@ -79,7 +92,7 @@ def main():
             continue
 
         found = cwes_of(fd)
-        matches = bool(found & equiv(gt["cwe"]))
+        matches = bool(found & equiv(gt["cwe"], a.mapping))
         if matches:
             reported[name] = True
 
@@ -119,7 +132,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(alerts[0].keys()) if alerts else ["test_case"])
         w.writeheader(); w.writerows(alerts)
 
-    b0 = {"approach": "B0_unfiltered_semgrep",
+    b0 = {"approach": "B0_unfiltered_semgrep", "cwe_mapping": a.mapping,
           "tp": tp, "fp": fp, "fn": fn, "tn": tn,
           "precision": round(prec, 4), "recall": round(rec, 4),
           "f1": round(f1, 4), "fpr": round(fpr, 4),
@@ -130,6 +143,7 @@ def main():
     with open(os.path.join(a.outdir, "baseline_b0.json"), "w", encoding="utf-8") as f:
         json.dump(b0, f, indent=2)
 
+    print(f"cwe mapping    : {a.mapping}")
     print(f"alerts written : {len(alerts)}  -> {alerts_path}")
     print(f"unmapped       : {unmapped}")
     print()

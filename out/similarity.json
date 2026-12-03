@@ -1,0 +1,26 @@
+{
+  "threshold": 0.95,
+  "n_cases": 2740,
+  "n_clusters": 1821,
+  "clusters_per_cwe": {
+    "22": 199,
+    "78": 187,
+    "79": 387,
+    "89": 373,
+    "90": 18,
+    "327": 93,
+    "328": 109,
+    "330": 293,
+    "501": 109,
+    "614": 41,
+    "643": 12
+  },
+  "median_cluster_size": 1.0,
+  "max_cluster_size": 59,
+  "cases_in_multi_case_clusters": 1257,
+  "share_in_multi_case_clusters": 0.45875912408759123,
+  "nn_same_cwe_median": 0.9459134186445459,
+  "nn_same_cwe_p90": 0.9885008857851334,
+  "nn_any_median": 0.9438553376562293,
+  "nn_other_cwe_median": 0.6580594632862431
+}
