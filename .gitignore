@@ -3,3 +3,5 @@ out/
 BenchmarkJava/
 __pycache__/
 .env
+*.pdf
+*.docx
